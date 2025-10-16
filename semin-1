@@ -1,0 +1,83 @@
+import { useState } from 'react';
+import './SortableTable.css'; // Import the CSS file for styling
+
+// Predefined employee data
+const employeeData = [
+  { name: 'Alice Johnson', department: 'Engineering', salary: 90000 },
+  { name: 'Bob Smith', department: 'Marketing', salary: 75000 },
+  { name: 'Charlie Brown', department: 'Sales', salary: 85000 },
+  { name: 'Diana Prince', department: 'Engineering', salary: 95000 },
+  { name: 'Eve Davis', department: 'HR', salary: 70000 },
+  { name: 'Frank White', department: 'Sales', salary: 88000 },
+];
+
+function SortableTable() {
+  // sortedData holds the table data that will be rendered. It's a copy of the original data.
+  const [sortedData, setSortedData] = useState(employeeData);
+
+  // sortConfig stores the current sorting configuration: the key to sort by and the direction.
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
+
+  // This function handles the sorting logic when a column header is clicked.
+  const handleSort = (key) => {
+    let direction = 'asc';
+    
+    // Toggle the direction if the same column is clicked again.
+    if (sortConfig.key === key && sortConfig.direction === 'asc') {
+      direction = 'desc';
+    }
+    
+    // Create a new array from sortedData to avoid mutating the original state directly.
+    const newSortedData = [...sortedData].sort((a, b) => {
+      if (a[key] < b[key]) {
+        return direction === 'asc' ? -1 : 1;
+      }
+      if (a[key] > b[key]) {
+        return direction === 'asc' ? 1 : -1;
+      }
+      return 0;
+    });
+
+    setSortedData(newSortedData);
+    setSortConfig({ key, direction });
+  };
+
+  // Helper function to render a sorting arrow in the table header.
+  const renderSortArrow = (key) => {
+    if (sortConfig.key !== key) return null;
+    return sortConfig.direction === 'asc' ? ' ↑' : ' ↓';
+  };
+
+  return (
+    <div className="table-container">
+      <h1>Employee Data</h1>
+      <table>
+        <thead>
+          <tr>
+            <th onClick={() => handleSort('name')}>
+              Name {renderSortArrow('name')}
+            </th>
+            <th onClick={() => handleSort('department')}>
+              Department {renderSortArrow('department')}
+            </th>
+            <th onClick={() => handleSort('salary')}>
+              Salary {renderSortArrow('salary')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {/* Use the map() function to dynamically render rows from the sorted data */}
+          {sortedData.map((employee, index) => (
+            <tr key={index}>
+              <td>{employee.name}</td>
+              <td>{employee.department}</td>
+              <td>${employee.salary.toLocaleString()}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default SortableTable;
